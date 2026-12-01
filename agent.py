@@ -1,5 +1,6 @@
 
 from dataclasses import dataclass
+from uuid import uuid4
 
 
 @dataclass
@@ -25,12 +26,44 @@ def validate_request(message: str) -> str:
     return message
 
 
+def route_request(message: str) -> str:
+    text = message.lower()
+
+    modules = {
+        "rtl_lab": [
+            "verilog", "systemverilog", "rtl",
+            "testbench", "fpga", "digital logic"
+        ],
+        "embedded_lab": [
+            "microcontroller", "uart", "spi",
+            "i2c", "can", "embedded", "stm32"
+        ],
+        "circuit_lab": [
+            "circuit", "resistor", "capacitor",
+            "transistor", "voltage", "current",
+            "ngspice"
+        ],
+        "signal_lab": [
+            "signal", "waveform", "frequency",
+            "fft", "filter", "noise", "sampling"
+        ]
+    }
+
+    for module, keywords in modules.items():
+        if any(keyword in text for keyword in keywords):
+            return module
+
+    return "general_engineering"
+
+
 def create_request(message: str) -> EngineeringRequest:
     clean_message = validate_request(message)
 
+    selected_module = route_request(clean_message)
+
     return EngineeringRequest(
-        request_id="SP-001",
+        request_id=f"SP-{uuid4().hex[:8].upper()}",
         message=clean_message,
-        module="unassigned",
-        status="received"
+        module=selected_module,
+        status="routed"
     )
